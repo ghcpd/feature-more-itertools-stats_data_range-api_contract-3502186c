@@ -1589,7 +1589,6 @@ class Stats:
     median: float
     maximum: float
     mean: float
-    data_range: float
 
 
 def running_statistics(iterable, *, maxlen=None):
@@ -1600,8 +1599,7 @@ def running_statistics(iterable, *, maxlen=None):
     an unbounded window.
 
     Yields instances of a ``Stats`` dataclass with fields for the dataset *size*,
-    *minimum* value, *median* value, *maximum* value, the arithmetic *mean*,
-    and the *data_range* (maximum minus minimum).
+    *minimum* value, *median* value, *maximum* value, and the arithmetic *mean*.
 
     Supports numeric types such as int, float, Decimal, and Fraction,
     but not complex numbers which are unorderable.
@@ -1614,9 +1612,7 @@ def running_statistics(iterable, *, maxlen=None):
     medians = running_median(t1, maxlen=maxlen)
     maxs = running_max(t2, maxlen=maxlen)
     means = running_mean(t3, maxlen=maxlen)
-
-    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):
-        yield Stats(size, lo, med, hi, avg, hi - lo)
+    return map(Stats, sizes, mins, medians, maxs, means)
     # fmt: on
 
 
