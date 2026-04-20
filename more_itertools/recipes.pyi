@@ -229,6 +229,9 @@ class Stats:
     maximum: float
     mean: float
 
+    @property
+    def data_range(self) -> float: ...
+
 def running_statistics(
     iterable: Iterable[_NumberT], *, maxlen: int | None = ...
 ) -> Iterator[Stats]: ...
