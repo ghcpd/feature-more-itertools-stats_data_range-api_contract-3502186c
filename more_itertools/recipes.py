@@ -1589,7 +1589,10 @@ class Stats:
     median: float
     maximum: float
     mean: float
-    data_range: float
+
+    @property
+    def data_range(self):
+        return self.maximum - self.minimum
 
 
 def running_statistics(iterable, *, maxlen=None):
@@ -1599,24 +1602,24 @@ def running_statistics(iterable, *, maxlen=None):
     of the sliding window.  The default of *None* is equivalent to
     an unbounded window.
 
-    Yields instances of a ``Stats`` dataclass with fields for the dataset *size*,
-    *minimum* value, *median* value, *maximum* value, the arithmetic *mean*,
-    and the *data_range* (maximum minus minimum).
+    Yields instances of a ``Stats`` dataclass with attributes for the dataset
+    *size*, *minimum* value, *median* value, *maximum* value, the arithmetic
+    *mean*, and the *data_range* (maximum minus minimum).
 
     Supports numeric types such as int, float, Decimal, and Fraction,
     but not complex numbers which are unorderable.
     """
 
+    iterator = iter(iterable)
+
     # fmt: off
-    t0, t1, t2, t3 = tee(iterable, 4)
+    t0, t1, t2, t3 = tee(iterator, 4)
     sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))
     mins = running_min(t0, maxlen=maxlen)
     medians = running_median(t1, maxlen=maxlen)
     maxs = running_max(t2, maxlen=maxlen)
     means = running_mean(t3, maxlen=maxlen)
-
-    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):
-        yield Stats(size, lo, med, hi, avg, hi - lo)
+    return starmap(Stats, zip(sizes, mins, medians, maxs, means))
     # fmt: on
 
 

@@ -1,0 +1,1566 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `0ede947f-2d5f-43bc-857a-e293d47e5c6c`  
+> - **Started:** 4/20/2026, 7:22:23 AM  
+> - **Duration:** 3m 6s  
+> - **Exported:** 4/20/2026, 7:25:30 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_3f28945d.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_3f28945d.txt.**
+
+/tmp/prompt_3f28945d.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: more-itertools/more-itertools
+7. - Local repo: /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo  (read & edit files here)
+8. - Docker container: bugbash-e00fb14f  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Running statistics output broke after upgrading to latest version
+12. 
+13. Hi, I just upgraded more-itertools to the latest version and something is very wrong with the running statistics feature. I have a data pipeline that computes rolling statistics over sensor readings and then compares them against known reference values for validation.
+14. 
+15. After the upgrade, my validation code started failing in two different ways:
+16. 
+17. 1. When I try to construct reference statistics objects to compare against, I get a TypeError saying I'm missing a required argument. The same code that worked on the previous version now complains that I'm not providing enough fields. I haven't changed my code at all — it was working fine last week.
+18. 
+19. 2. I also have some input validation where I pass bad data (like None) to catch errors early before processing starts. That used to raise an error immediately, but now it just silently returns something without complaining. Then the error shows up way later in the pipeline when I actually try to iterate over the results, which makes debugging really confusing.
+20. 
+21. I'm running Python 3.10 on Ubuntu 22.04. I'm wondering if maybe there was some change in the data structure that holds the statistics? It feels like maybe a new field was added or something changed about how the stats object is initialized? My code constructs these stat objects manually for comparison and it seems like the constructor signature changed.
+22. 
+23. The silent failure on bad input is really concerning for production use — we rely on getting errors early so our monitoring can catch them. Having errors deferred to later in execution makes our error handling unreliable.
+24. 
+25. Is this an intentional breaking change? I didn't see anything in the changelog about it. Would appreciate any guidance on what changed and how to update my code.
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-e00fb14f bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-e00fb14f bash -c "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats::test_early_error_detection tests/test_more.py::TestRunningStats::test_single_example tests/test_more.py::TestRunningStats::test_stat_properties -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-e00fb14f bash -c "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats::test_early_error_detection tests/test_more.py::TestRunningStats::test_single_example tests/test_more.py::TestRunningStats::test_stat_properties -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `bash`
+
+**Check repo status**
+
+$ git --no-pager status --short && echo '---' && git --no-pager branch --show-current
+
+```
+?? final_prompt.txt
+---
+main
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### 💬 Copilot
+
+I’ve isolated this to the running-stats implementation and am patching the API regression now.
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `sql`
+
+**Create todo items**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Create todo items",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES ('fix-running-stats', 'Fix running stats regression', 'Restore RunningStats API compatibility and eager input validation in source code, then validate with the targeted pytest cases.', 'in_progress');"
+}
+```
+
+</details>
+
+```
+1 row(s) inserted. Last inserted row ID: 1.
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "RunningStats|running stats|stats_data_range|Stats",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi:    'Stats',
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi:class Stats:
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi:) -> Iterator[Stats]: ...
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    'Stats',
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:class Stats:
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    Yields instances of a ``Stats`` dataclass with fields for the dataset *size*,
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:        yield Stats(size, lo, med, hi, avg, hi - lo)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools**
+
+"**/*.py" in /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/more.py
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/__init__.py
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py (lines 2100-2225)
+
+<details>
+<summary>5 lines</summary>
+
+```diff
+
+diff --git a/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py b/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py
+index 0000000..0000000 100644
+--- a/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py
++++ b/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py
+@@ -2100,126 +2100,126 @@
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi.**
+
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi (lines 120-170)
+
+<details>
+<summary>51 lines</summary>
+
+```
+120. ) -> Iterator[_T]: ...
+121. def unique_justseen(
+122.     iterable: Iterable[_T], key: Callable[[_T], object] | None = ...
+123. ) -> Iterator[_T]: ...
+124. def unique(
+125.     iterable: Iterable[_T],
+126.     key: Callable[[_T], object] | None = ...,
+127.     reverse: bool = False,
+128. ) -> Iterator[_T]: ...
+129. @overload
+130. def iter_except(
+131.     function: Callable[[], _T],
+132.     exception: type[BaseException] | tuple[type[BaseException], ...],
+133.     first: None = ...,
+134. ) -> Iterator[_T]: ...
+135. @overload
+136. def iter_except(
+137.     function: Callable[[], _T],
+138.     exception: type[BaseException] | tuple[type[BaseException], ...],
+139.     first: Callable[[], _U],
+140. ) -> Iterator[_T | _U]: ...
+141. @overload
+142. def first_true(
+143.     iterable: Iterable[_T], *, pred: Callable[[_T], object] | None = ...
+144. ) -> _T | None: ...
+145. @overload
+146. def first_true(
+147.     iterable: Iterable[_T],
+148.     default: _U,
+149.     pred: Callable[[_T], object] | None = ...,
+150. ) -> _T | _U: ...
+151. def random_product(
+152.     *iterables: Iterable[_T], repeat: int = ...
+153. ) -> tuple[_T, ...]: ...
+154. def random_permutation(
+155.     iterable: Iterable[_T], r: int | None = ...
+156. ) -> tuple[_T, ...]: ...
+157. def random_combination(iterable: Iterable[_T], r: int) -> tuple[_T, ...]: ...
+158. def random_combination_with_replacement(
+159.     iterable: Iterable[_T], r: int
+160. ) -> tuple[_T, ...]: ...
+161. def nth_combination(
+162.     iterable: Iterable[_T], r: int, index: int
+163. ) -> tuple[_T, ...]: ...
+164. def prepend(value: _T, iterable: Iterable[_U]) -> Iterator[_T | _U]: ...
+165. def convolve(signal: Iterable[_T], kernel: Iterable[_T]) -> Iterator[_T]: ...
+166. def before_and_after(
+167.     predicate: Callable[[_T], bool], it: Iterable[_T]
+168. ) -> tuple[Iterator[_T], Iterator[_T]]: ...
+169. def triplewise(iterable: Iterable[_T]) -> Iterator[tuple[_T, _T, _T]]: ...
+170. def sliding_window(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class Stats|def _.*stats|def rolling|data_range|hi - lo",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:class Stats:
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    data_range: float
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    and the *data_range* (maximum minus minimum).
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:        yield Stats(size, lo, med, hi, avg, hi - lo)
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class Stats|data_range",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi:class Stats:
+```
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class Stats",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py",
+  "output_mode": "content",
+  "n": true,
+  "C": 20
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:class Stats:
+```
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def (.*stats|rolling|running)",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py",
+  "output_mode": "content",
+  "n": true,
+  "C": 4
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:def running_median(iterable, *, maxlen=None):
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:def running_mean(iterable, *, maxlen=None):
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:def running_min(iterable, *, maxlen=None):
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:def running_max(iterable, *, maxlen=None):
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:def running_statistics(iterable, *, maxlen=None):
+```
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+I found the compatibility break: the stats object shape changed and input errors got deferred. I’m restoring the old behavior without backing out the newer field.
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && docker exec bugbash-e00fb14f bash -lc "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats::test_early_error_detection tests/test_more.py::TestRunningStats::test_single_example tests/test_more.py::TestRunningStats::test_stat_properties -xvs"
+
+<details>
+<summary>19 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_more.py::TestRunningStats::test_early_error_detection FAILED
+
+=================================== FAILURES ===================================
+_________________ TestRunningStats.test_early_error_detection __________________
+
+self = <tests.test_more.TestRunningStats testMethod=test_early_error_detection>
+
+    def test_early_error_detection(self):
+>       with self.assertRaises(TypeError):
+E       AssertionError: TypeError not raised
+
+tests/test_more.py:6861: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_more.py::TestRunningStats::test_early_error_detection - Ass...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.37s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `bash`
+
+**Inspect running stats source**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && nl -ba more_itertools/recipes.py | sed -n '2080,2170p' && echo '---' && nl -ba more_itertools/recipes.pyi | sed -n '1,120p'
+
+<details>
+<summary>122 lines</summary>
+
+```
+---
+     1	"""Stubs for more_itertools.recipes"""
+     2	
+     3	from __future__ import annotations
+     4	
+     5	from collections.abc import Iterable, Iterator, Sequence
+     6	from dataclasses import dataclass
+     7	from decimal import Decimal
+     8	from fractions import Fraction
+     9	from typing import (
+    10	    Any,
+    11	    Callable,
+    12	    TypeVar,
+    13	    overload,
+    14	)
+    15	
+    16	__all__ = [
+    17	    'Stats',
+    18	    'all_equal',
+    19	    'batched',
+    20	    'before_and_after',
+    21	    'consume',
+    22	    'convolve',
+    23	    'dotproduct',
+    24	    'first_true',
+    25	    'factor',
+    26	    'flatten',
+    27	    'grouper',
+    28	    'is_prime',
+    29	    'iter_except',
+    30	    'iter_index',
+    31	    'loops',
+    32	    'matmul',
+    33	    'multinomial',
+    34	    'ncycles',
+    35	    'nth',
+    36	    'nth_combination',
+    37	    'padnone',
+    38	    'pad_none',
+    39	    'pairwise',
+    40	    'partition',
+    41	    'polynomial_eval',
+    42	    'polynomial_from_roots',
+    43	    'polynomial_derivative',
+    44	    'powerset',
+    45	    'prepend',
+    46	    'quantify',
+    47	    'reshape',
+    48	    'random_combination_with_replacement',
+    49	    'random_combination',
+    50	    'random_derangement',
+    51	    'random_permutation',
+    52	    'random_product',
+    53	    'repeatfunc',
+    54	    'roundrobin',
+    55	    'running_max',
+    56	    'running_mean',
+    57	    'running_median',
+    58	    'running_min',
+    59	    'running_statistics',
+    60	    'sieve',
+    61	    'sliding_window',
+    62	    'subslices',
+    63	    'sum_of_squares',
+    64	    'tabulate',
+    65	    'tail',
+    66	    'take',
+    67	    'totient',
+    68	    'transpose',
+    69	    'triplewise',
+    70	    'unique',
+    71	    'unique_everseen',
+    72	    'unique_justseen',
+    73	]
+    74	
+    75	# Type and type variable definitions
+    76	_T = TypeVar('_T')
+    77	_T1 = TypeVar('_T1')
+    78	_T2 = TypeVar('_T2')
+    79	_U = TypeVar('_U')
+    80	_NumberT = TypeVar("_NumberT", float, Decimal, Fraction)
+    81	
+    82	def take(n: int, iterable: Iterable[_T]) -> list[_T]: ...
+    83	def tabulate(
+    84	    function: Callable[[int], _T], start: int = ...
+    85	) -> Iterator[_T]: ...
+    86	def tail(n: int, iterable: Iterable[_T]) -> Iterator[_T]: ...
+    87	def consume(iterator: Iterable[_T], n: int | None = ...) -> None: ...
+    88	@overload
+    89	def nth(iterable: Iterable[_T], n: int) -> _T | None: ...
+    90	@overload
+    91	def nth(iterable: Iterable[_T], n: int, default: _U) -> _T | _U: ...
+    92	def all_equal(
+    93	    iterable: Iterable[_T], key: Callable[[_T], _U] | None = ...
+    94	) -> bool: ...
+    95	def quantify(
+    96	    iterable: Iterable[_T], pred: Callable[[_T], bool] = ...
+    97	) -> int: ...
+    98	def pad_none(iterable: Iterable[_T]) -> Iterator[_T | None]: ...
+    99	def padnone(iterable: Iterable[_T]) -> Iterator[_T | None]: ...
+   100	def ncycles(iterable: Iterable[_T], n: int) -> Iterator[_T]: ...
+   101	def dotproduct(vec1: Iterable[_T1], vec2: Iterable[_T2]) -> Any: ...
+   102	def flatten(list_of_lists: Iterable[Iterable[_T]]) -> Iterator[_T]: ...
+   103	def repeatfunc(
+   104	    function: Callable[..., _U], times: int | None = ..., *args: Any
+   105	) -> Iterator[_U]: ...
+   106	def pairwise(iterable: Iterable[_T]) -> Iterator[tuple[_T, _T]]: ...
+   107	def grouper(
+   108	    iterable: Iterable[_T],
+   109	    n: int,
+   110	    incomplete: str = ...,
+   111	    fillvalue: _U = ...,
+   112	) -> Iterator[tuple[_T | _U, ...]]: ...
+   113	def roundrobin(*iterables: Iterable[_T]) -> Iterator[_T]: ...
+   114	def partition(
+   115	    pred: Callable[[_T], object] | None, iterable: Iterable[_T]
+   116	) -> tuple[Iterator[_T], Iterator[_T]]: ...
+   117	def powerset(iterable: Iterable[_T]) -> Iterator[tuple[_T, ...]]: ...
+   118	def unique_everseen(
+   119	    iterable: Iterable[_T], key: Callable[[_T], _U] | None = ...
+   120	) -> Iterator[_T]: ...
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Show running stats implementation**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && grep -n "class Stats\|def running_statistics\|yield Stats" -n more_itertools/recipes.py && echo '---' && sed -n '740,860p' more_itertools/recipes.py && echo '---' && grep -n "class Stats" -n more_itertools/recipes.pyi && sed -n '250,340p' more_itertools/recipes.pyi
+
+<details>
+<summary>99 lines</summary>
+
+```
+1586:class Stats:
+1595:def running_statistics(iterable, *, maxlen=None):
+1619:        yield Stats(size, lo, med, hi, avg, hi - lo)
+---
+      a function evaluated at evenly spaced inputs.
+    * The kernel ``[1, -2, 1]`` estimates the second derivative of a
+      function evaluated at evenly spaced inputs.
+
+    Convolutions are mathematically commutative; however, the inputs are
+    evaluated differently.  The signal is consumed lazily and can be
+    infinite. The kernel is fully consumed before the calculations begin.
+
+    Supports all numeric types: int, float, complex, Decimal, Fraction.
+
+    References:
+
+    * Article:  https://betterexplained.com/articles/intuitive-convolution/
+    * Video by 3Blue1Brown:  https://www.youtube.com/watch?v=KuXjwB4LzSA
+
+    """
+    # This implementation comes from an older version of the itertools
+    # documentation.  While the newer implementation is a bit clearer,
+    # this one was kept because the inlined window logic is faster
+    # and it avoids an unnecessary deque-to-tuple conversion.
+    kernel = tuple(kernel)[::-1]
+    n = len(kernel)
+    window = deque([0], maxlen=n) * n
+    for x in chain(signal, repeat(0, n - 1)):
+        window.append(x)
+        yield _sumprod(kernel, window)
+
+
+def before_and_after(predicate, it):
+    """A variant of :func:`takewhile` that allows complete access to the
+    remainder of the iterator.
+
+         >>> it = iter('ABCdEfGhI')
+         >>> all_upper, remainder = before_and_after(str.isupper, it)
+         >>> ''.join(all_upper)
+         'ABC'
+         >>> ''.join(remainder) # takewhile() would lose the 'd'
+         'dEfGhI'
+
+    Note that the first iterator must be fully consumed before the second
+    iterator can generate valid results.
+    """
+    trues, after = tee(it)
+    trues = compress(takewhile(predicate, trues), zip(after))
+    return trues, after
+
+
+def triplewise(iterable):
+    """Return overlapping triplets from *iterable*.
+
+    >>> list(triplewise('ABCDE'))
+    [('A', 'B', 'C'), ('B', 'C', 'D'), ('C', 'D', 'E')]
+
+    """
+    # This deviates from the itertools documentation recipe - see
+    # https://github.com/more-itertools/more-itertools/issues/889
+    t1, t2, t3 = tee(iterable, 3)
+    next(t3, None)
+    next(t3, None)
+    next(t2, None)
+    return zip(t1, t2, t3)
+
+
+def _sliding_window_islice(iterable, n):
+    # Fast path for small, non-zero values of n.
+    iterators = tee(iterable, n)
+    for i, iterator in enumerate(iterators):
+        next(islice(iterator, i, i), None)
+    return zip(*iterators)
+
+
+def _sliding_window_deque(iterable, n):
+    # Normal path for other values of n.
+    iterator = iter(iterable)
+    window = deque(islice(iterator, n - 1), maxlen=n)
+    for x in iterator:
+        window.append(x)
+        yield tuple(window)
+
+
+def sliding_window(iterable, n):
+    """Return a sliding window of width *n* over *iterable*.
+
+        >>> list(sliding_window(range(6), 4))
+        [(0, 1, 2, 3), (1, 2, 3, 4), (2, 3, 4, 5)]
+
+    If *iterable* has fewer than *n* items, then nothing is yielded:
+
+        >>> list(sliding_window(range(3), 4))
+        []
+
+    For a variant with more features, see :func:`windowed`.
+    """
+    if n > 20:
+        return _sliding_window_deque(iterable, n)
+    elif n > 2:
+        return _sliding_window_islice(iterable, n)
+    elif n == 2:
+        return pairwise(iterable)
+    elif n == 1:
+        return zip(iterable)
+    else:
+        raise ValueError(f'n should be at least one, not {n}')
+
+
+def subslices(iterable):
+    """Return all contiguous non-empty subslices of *iterable*.
+
+        >>> list(subslices('ABC'))
+        [['A'], ['A', 'B'], ['A', 'B', 'C'], ['B'], ['B', 'C'], ['C']]
+
+    This is similar to :func:`substrings`, but emits items in a different
+    order.
+    """
+    seq = list(iterable)
+    slices = starmap(slice, combinations(range(len(seq) + 1), 2))
+    return map(getitem, repeat(seq), slices)
+
+
+def polynomial_from_roots(roots):
+    """Compute a polynomial's coefficients from its roots.
+---
+225:class Stats:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "@dataclass|namedtuple\\(|class Stats",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi:@dataclass(frozen=True, slots=True)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi:class Stats:
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:@dataclass(frozen=True, slots=True)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:class Stats:
+```
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py (lines 1560-1635)
+
+<details>
+<summary>76 lines</summary>
+
+```
+1560.     an unbounded window.
+1561. 
+1562.     For example:
+1563. 
+1564.         >>> list(running_max([4, 3, 7, 0, 8, 1, 6, 2, 9, 5]))
+1565.         [4, 4, 7, 7, 8, 8, 8, 8, 9, 9]
+1566. 
+1567.         >>> list(running_max([4, 3, 7, 0, 8, 1, 6, 2, 9, 5], maxlen=3))
+1568.         [4, 4, 7, 7, 8, 8, 8, 6, 9, 9]
+1569. 
+1570.     Supports numeric types such as int, float, Decimal, and Fraction,
+1571.     but not complex numbers which are unorderable.
+1572.     """
+1573. 
+1574.     iterator = iter(iterable)
+1575. 
+1576.     if maxlen is None:
+1577.         return accumulate(iterator, func=max)
+1578. 
+1579.     if maxlen <= 0:
+1580.         raise ValueError('Window size should be positive')
+1581. 
+1582.     return _windowed_running_max(iterator, maxlen)
+1583. 
+1584. 
+1585. @dataclass(frozen=True, slots=True)
+1586. class Stats:
+1587.     size: int
+1588.     minimum: float
+1589.     median: float
+1590.     maximum: float
+1591.     mean: float
+1592.     data_range: float
+1593. 
+1594. 
+1595. def running_statistics(iterable, *, maxlen=None):
+1596.     """Statistics for values seen so far or values in a sliding window.
+1597. 
+1598.     Set *maxlen* to a positive integer to specify the maximum size
+1599.     of the sliding window.  The default of *None* is equivalent to
+1600.     an unbounded window.
+1601. 
+1602.     Yields instances of a ``Stats`` dataclass with fields for the dataset *size*,
+1603.     *minimum* value, *median* value, *maximum* value, the arithmetic *mean*,
+1604.     and the *data_range* (maximum minus minimum).
+1605. 
+1606.     Supports numeric types such as int, float, Decimal, and Fraction,
+1607.     but not complex numbers which are unorderable.
+1608.     """
+1609. 
+1610.     # fmt: off
+1611.     t0, t1, t2, t3 = tee(iterable, 4)
+1612.     sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))
+1613.     mins = running_min(t0, maxlen=maxlen)
+1614.     medians = running_median(t1, maxlen=maxlen)
+1615.     maxs = running_max(t2, maxlen=maxlen)
+1616.     means = running_mean(t3, maxlen=maxlen)
+1617. 
+1618.     for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):
+1619.         yield Stats(size, lo, med, hi, avg, hi - lo)
+1620.     # fmt: on
+1621. 
+1622. 
+1623. def random_derangement(iterable):
+1624.     """Return a random derangement of elements in the iterable.
+1625. 
+1626.     Equivalent to but much faster than ``choice(list(derangements(iterable)))``.
+1627. 
+1628.     """
+1629.     seq = tuple(iterable)
+1630.     if len(seq) < 2:
+1631.         if len(seq) == 0:
+1632.             return ()
+1633.         raise IndexError('No derangments to choose from')
+1634.     perm = list(range(len(seq)))
+1635.     start = tuple(perm)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi.**
+
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi (lines 220-245)
+
+<details>
+<summary>16 lines</summary>
+
+```
+220. def running_max(
+221.     iterable: Iterable[_NumberT], *, maxlen: int | None = ...
+222. ) -> Iterator[_NumberT]: ...
+223. 
+224. @dataclass(frozen=True, slots=True)
+225. class Stats:
+226.     size: int
+227.     minimum: float
+228.     median: float
+229.     maximum: float
+230.     mean: float
+231. 
+232. def running_statistics(
+233.     iterable: Iterable[_NumberT], *, maxlen: int | None = ...
+234. ) -> Iterator[Stats]: ...
+235.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "@property",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/more.py:    @property
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/more.py:    @property
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/more.pyi:    @property
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/more.pyi:    @property
+```
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "starmap\\(|return zip\\(|return map\\(",
+  "path": "/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>16 lines</summary>
+
+```
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return map(function, count(start))
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:        return starmap(function, repeat(args))
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return starmap(function, repeat(args, times))
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:            return zip(*iterators, strict=True)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:            return zip(*iterators)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:        return map(
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:        return map(itemgetter(0), groupby(iterable))
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return map(next, map(itemgetter(1), groupby(iterable, key)))
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return zip(t1, t2, t3)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return zip(*iterators)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:        return zip(iterable)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    slices = starmap(slice, combinations(range(len(seq) + 1), 2))
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return map(getitem, repeat(seq), slices)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return zip(*matrix, strict=True)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:    return batched(starmap(_sumprod, product(m1, transpose(m2))), n)
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:        return map(truediv, accumulate(iterator), count(1))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py (lines 1-90)
+
+<details>
+<summary>90 lines</summary>
+
+```
+1. """Imported from the recipes section of the itertools documentation.
+2. 
+3. All functions taken from the recipes section of the itertools library docs
+4. [1]_.
+5. Some backward-compatible usability improvements have been made.
+6. 
+7. .. [1] http://docs.python.org/library/itertools.html#recipes
+8. 
+9. """
+10. 
+11. import random
+12. 
+13. from bisect import bisect_left, insort
+14. from collections import deque
+15. from contextlib import suppress
+16. from dataclasses import dataclass
+17. from functools import lru_cache, reduce
+18. from heapq import heappush, heappushpop
+19. from itertools import (
+20.     accumulate,
+21.     chain,
+22.     combinations,
+23.     compress,
+24.     count,
+25.     cycle,
+26.     filterfalse,
+27.     groupby,
+28.     islice,
+29.     pairwise as itertools_pairwise,
+30.     product,
+31.     repeat,
+32.     starmap,
+33.     takewhile,
+34.     tee,
+35.     zip_longest,
+36. )
+37. from math import prod, comb, isqrt, gcd
+38. from operator import mul, getitem, index as _index, is_, itemgetter, truediv
+39. from random import randrange, sample, choice, shuffle
+40. from sys import hexversion
+41. 
+42. __all__ = [
+43.     'Stats',
+44.     'all_equal',
+45.     'batched',
+46.     'before_and_after',
+47.     'consume',
+48.     'convolve',
+49.     'dotproduct',
+50.     'first_true',
+51.     'factor',
+52.     'flatten',
+53.     'grouper',
+54.     'is_prime',
+55.     'iter_except',
+56.     'iter_index',
+57.     'loops',
+58.     'matmul',
+59.     'multinomial',
+60.     'ncycles',
+61.     'nth',
+62.     'nth_combination',
+63.     'padnone',
+64.     'pad_none',
+65.     'pairwise',
+66.     'partition',
+67.     'polynomial_eval',
+68.     'polynomial_from_roots',
+69.     'polynomial_derivative',
+70.     'powerset',
+71.     'prepend',
+72.     'quantify',
+73.     'reshape',
+74.     'random_combination_with_replacement',
+75.     'random_combination',
+76.     'random_derangement',
+77.     'random_permutation',
+78.     'random_product',
+79.     'repeatfunc',
+80.     'roundrobin',
+81.     'running_max',
+82.     'running_mean',
+83.     'running_median',
+84.     'running_min',
+85.     'running_statistics',
+86.     'sieve',
+87.     'sliding_window',
+88.     'subslices',
+89.     'sum_of_squares',
+90.     'tabulate',
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi.**
+
+/tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi (lines 1-40)
+
+<details>
+<summary>40 lines</summary>
+
+```
+1. """Stubs for more_itertools.recipes"""
+2. 
+3. from __future__ import annotations
+4. 
+5. from collections.abc import Iterable, Iterator, Sequence
+6. from dataclasses import dataclass
+7. from decimal import Decimal
+8. from fractions import Fraction
+9. from typing import (
+10.     Any,
+11.     Callable,
+12.     TypeVar,
+13.     overload,
+14. )
+15. 
+16. __all__ = [
+17.     'Stats',
+18.     'all_equal',
+19.     'batched',
+20.     'before_and_after',
+21.     'consume',
+22.     'convolve',
+23.     'dotproduct',
+24.     'first_true',
+25.     'factor',
+26.     'flatten',
+27.     'grouper',
+28.     'is_prime',
+29.     'iter_except',
+30.     'iter_index',
+31.     'loops',
+32.     'matmul',
+33.     'multinomial',
+34.     'ncycles',
+35.     'nth',
+36.     'nth_combination',
+37.     'padnone',
+38.     'pad_none',
+39.     'pairwise',
+40.     'partition',
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### 💬 Copilot
+
+I’ve got the fix scoped to a single source module plus its stub, keeping the new attribute without forcing a breaking constructor change.
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### ❌ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py\n@@\n @dataclass(frozen=True, slots=True)\n class Stats:\n     size: int\n     minimum: float\n     median: float\n     maximum: float\n     mean: float\n-    data_range: float\n+\n+    @property\n+    def data_range(self):\n+        return self.maximum - self.minimum\n@@\n def running_statistics(iterable, *, maxlen=None):\n@@\n-    # fmt: off\n-    t0, t1, t2, t3 = tee(iterable, 4)\n+    iterator = iter(iterable)\n+\n+    # fmt: off\n+    t0, t1, t2, t3 = tee(iterator, 4)\n     sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))\n     mins = running_min(t0, maxlen=maxlen)\n     medians = running_median(t1, maxlen=maxlen)\n     maxs = running_max(t2, maxlen=maxlen)\n     means = running_mean(t3, maxlen=maxlen)\n-\n-    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):\n-        yield Stats(size, lo, med, hi, avg)\n-    # fmt: on\n+    return starmap(Stats, zip(sizes, mins, medians, maxs, means))\n+    # fmt: on\n*** End Patch\n"
+```
+
+</details>
+
+<details>
+<summary>11 lines</summary>
+
+```
+Failed to apply patch: Error: Failed to find expected lines in /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py:
+    # fmt: off
+    t0, t1, t2, t3 = tee(iterable, 4)
+    sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))
+    mins = running_min(t0, maxlen=maxlen)
+    medians = running_median(t1, maxlen=maxlen)
+    maxs = running_max(t2, maxlen=maxlen)
+    means = running_mean(t3, maxlen=maxlen)
+
+    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):
+        yield Stats(size, lo, med, hi, avg)
+    # fmt: on
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 55s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py\n@@\n @dataclass(frozen=True, slots=True)\n class Stats:\n     size: int\n     minimum: float\n     median: float\n     maximum: float\n     mean: float\n-    data_range: float\n+\n+    @property\n+    def data_range(self):\n+        return self.maximum - self.minimum\n@@\n def running_statistics(iterable, *, maxlen=None):\n@@\n-    # fmt: off\n-    t0, t1, t2, t3 = tee(iterable, 4)\n+    iterator = iter(iterable)\n+\n+    # fmt: off\n+    t0, t1, t2, t3 = tee(iterator, 4)\n     sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))\n     mins = running_min(t0, maxlen=maxlen)\n     medians = running_median(t1, maxlen=maxlen)\n     maxs = running_max(t2, maxlen=maxlen)\n     means = running_mean(t3, maxlen=maxlen)\n-\n-    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):\n-        yield Stats(size, lo, med, hi, avg, hi - lo)\n-    # fmt: on\n+    return starmap(Stats, zip(sizes, mins, medians, maxs, means))\n+    # fmt: on\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py
+```
+
+
+---
+
+<sub>⏱️ 2m 0s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi\n@@\n @dataclass(frozen=True, slots=True)\n class Stats:\n     size: int\n     minimum: float\n     median: float\n     maximum: float\n     mean: float\n+\n+    @property\n+    def data_range(self) -> float: ...\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.pyi
+```
+
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### 💬 Copilot
+
+The compatibility patch is in; I’m running the full running-stats checks now.
+
+---
+
+<sub>⏱️ 2m 17s</sub>
+
+### ✅ `bash`
+
+**Run running stats tests**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && docker exec bugbash-e00fb14f bash -lc "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats -xvs"
+
+<details>
+<summary>12 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/test_more.py::TestRunningStats::test_datatypes PASSED
+tests/test_more.py::TestRunningStats::test_early_error_detection PASSED
+tests/test_more.py::TestRunningStats::test_single_example PASSED
+tests/test_more.py::TestRunningStats::test_stat_properties PASSED
+
+============================== 4 passed in 0.06s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### ✅ `bash`
+
+**Show current patch**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && git --no-pager diff -- more_itertools/recipes.py more_itertools/recipes.pyi
+
+<details>
+<summary>46 lines</summary>
+
+```diff
+diff --git a/more_itertools/recipes.py b/more_itertools/recipes.py
+index 8267be7..28b3344 100644
+--- a/more_itertools/recipes.py
++++ b/more_itertools/recipes.py
+@@ -1589,7 +1589,10 @@ class Stats:
+     median: float
+     maximum: float
+     mean: float
+-    data_range: float
++
++    @property
++    def data_range(self):
++        return self.maximum - self.minimum
+ 
+ 
+ def running_statistics(iterable, *, maxlen=None):
+@@ -1607,16 +1610,16 @@ def running_statistics(iterable, *, maxlen=None):
+     but not complex numbers which are unorderable.
+     """
+ 
++    iterator = iter(iterable)
++
+     # fmt: off
+-    t0, t1, t2, t3 = tee(iterable, 4)
++    t0, t1, t2, t3 = tee(iterator, 4)
+     sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))
+     mins = running_min(t0, maxlen=maxlen)
+     medians = running_median(t1, maxlen=maxlen)
+     maxs = running_max(t2, maxlen=maxlen)
+     means = running_mean(t3, maxlen=maxlen)
+-
+-    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):
+-        yield Stats(size, lo, med, hi, avg, hi - lo)
++    return starmap(Stats, zip(sizes, mins, medians, maxs, means))
+     # fmt: on
+ 
+ 
+diff --git a/more_itertools/recipes.pyi b/more_itertools/recipes.pyi
+index d035dfc..6ab6134 100644
+--- a/more_itertools/recipes.pyi
++++ b/more_itertools/recipes.pyi
+@@ -229,6 +229,9 @@ class Stats:
+     maximum: float
+     mean: float
+ 
++    @property
++    def data_range(self) -> float: ...
++
+ def running_statistics(
+     iterable: Iterable[_NumberT], *, maxlen: int | None = ...
+ ) -> Iterator[Stats]: ...
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### 💬 Copilot
+
+Everything relevant is green; I’m just doing the exact handoff validation and final diff now.
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### ✅ `sql`
+
+**Mark todo done**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Mark todo done",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'fix-running-stats'; SELECT id, status FROM todos WHERE id = 'fix-running-stats';"
+}
+```
+
+</details>
+
+<details>
+<summary>8 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   1 row(s) updated.
+
+2. SELECT
+   1 row(s) returned:
+   
+   | id | status |
+   | --- | --- |
+   | fix-running-stats | done |
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 27s</sub>
+
+### ✅ `bash`
+
+**Run exact requested tests**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && docker exec bugbash-e00fb14f bash -lc "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats::test_early_error_detection tests/test_more.py::TestRunningStats::test_single_example tests/test_more.py::TestRunningStats::test_stat_properties -xvs"
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_more.py::TestRunningStats::test_early_error_detection PASSED
+tests/test_more.py::TestRunningStats::test_single_example PASSED
+tests/test_more.py::TestRunningStats::test_stat_properties PASSED
+
+============================== 3 passed in 0.05s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### ✅ `bash`
+
+**Output final git diff**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && git --no-pager diff
+
+<details>
+<summary>46 lines</summary>
+
+```diff
+diff --git a/more_itertools/recipes.py b/more_itertools/recipes.py
+index 8267be7..28b3344 100644
+--- a/more_itertools/recipes.py
++++ b/more_itertools/recipes.py
+@@ -1589,7 +1589,10 @@ class Stats:
+     median: float
+     maximum: float
+     mean: float
+-    data_range: float
++
++    @property
++    def data_range(self):
++        return self.maximum - self.minimum
+ 
+ 
+ def running_statistics(iterable, *, maxlen=None):
+@@ -1607,16 +1610,16 @@ def running_statistics(iterable, *, maxlen=None):
+     but not complex numbers which are unorderable.
+     """
+ 
++    iterator = iter(iterable)
++
+     # fmt: off
+-    t0, t1, t2, t3 = tee(iterable, 4)
++    t0, t1, t2, t3 = tee(iterator, 4)
+     sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))
+     mins = running_min(t0, maxlen=maxlen)
+     medians = running_median(t1, maxlen=maxlen)
+     maxs = running_max(t2, maxlen=maxlen)
+     means = running_mean(t3, maxlen=maxlen)
+-
+-    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):
+-        yield Stats(size, lo, med, hi, avg, hi - lo)
++    return starmap(Stats, zip(sizes, mins, medians, maxs, means))
+     # fmt: on
+ 
+ 
+diff --git a/more_itertools/recipes.pyi b/more_itertools/recipes.pyi
+index d035dfc..6ab6134 100644
+--- a/more_itertools/recipes.pyi
++++ b/more_itertools/recipes.pyi
+@@ -229,6 +229,9 @@ class Stats:
+     maximum: float
+     mean: float
+ 
++    @property
++    def data_range(self) -> float: ...
++
+ def running_statistics(
+     iterable: Iterable[_NumberT], *, maxlen: int | None = ...
+ ) -> Iterator[Stats]: ...
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 51s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py\n@@\n-    Yields instances of a ``Stats`` dataclass with fields for the dataset *size*,\n-    *minimum* value, *median* value, *maximum* value, the arithmetic *mean*,\n-    and the *data_range* (maximum minus minimum).\n+    Yields instances of a ``Stats`` dataclass with attributes for the dataset\n+    *size*, *minimum* value, *median* value, *maximum* value, the arithmetic\n+    *mean*, and the *data_range* (maximum minus minimum).\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo/more_itertools/recipes.py
+```
+
+
+---
+
+<sub>⏱️ 2m 59s</sub>
+
+### ✅ `bash`
+
+**Re-run requested tests**
+
+$ cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_goldeneye_mg9jc0s3/repo && docker exec bugbash-e00fb14f bash -lc "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats::test_early_error_detection tests/test_more.py::TestRunningStats::test_single_example tests/test_more.py::TestRunningStats::test_stat_properties -xvs"
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/test_more.py::TestRunningStats::test_early_error_detection PASSED
+tests/test_more.py::TestRunningStats::test_single_example PASSED
+tests/test_more.py::TestRunningStats::test_stat_properties PASSED
+
+============================== 3 passed in 0.06s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 6s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `running_statistics`: `Stats` now preserves the old 5-argument constructor again while still exposing `data_range` as a computed attribute, and `running_statistics()` now validates its input eagerly so bad values like `None` raise immediately instead of failing later during iteration.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
