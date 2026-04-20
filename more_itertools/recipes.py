@@ -13,7 +13,7 @@ import random
 from bisect import bisect_left, insort
 from collections import deque
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache, reduce
 from heapq import heappush, heappushpop
 from itertools import (
@@ -1582,6 +1582,9 @@ def running_max(iterable, *, maxlen=None):
     return _windowed_running_max(iterator, maxlen)
 
 
+_stats_data_range_missing = object()
+
+
 @dataclass(frozen=True, slots=True)
 class Stats:
     size: int
@@ -1589,7 +1592,11 @@ class Stats:
     median: float
     maximum: float
     mean: float
-    data_range: float
+    data_range: float = field(default=_stats_data_range_missing)
+
+    def __post_init__(self):
+        if self.data_range is _stats_data_range_missing:
+            object.__setattr__(self, 'data_range', self.maximum - self.minimum)
 
 
 def running_statistics(iterable, *, maxlen=None):
@@ -1609,14 +1616,14 @@ def running_statistics(iterable, *, maxlen=None):
 
     # fmt: off
     t0, t1, t2, t3 = tee(iterable, 4)
-    sizes = count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen))
-    mins = running_min(t0, maxlen=maxlen)
-    medians = running_median(t1, maxlen=maxlen)
-    maxs = running_max(t2, maxlen=maxlen)
-    means = running_mean(t3, maxlen=maxlen)
-
-    for size, lo, med, hi, avg in zip(sizes, mins, medians, maxs, means):
-        yield Stats(size, lo, med, hi, avg, hi - lo)
+    return map(
+        Stats,
+        count(1) if maxlen is None else chain(range(1, maxlen), repeat(maxlen)),
+        running_min(t0, maxlen=maxlen),
+        running_median(t1, maxlen=maxlen),
+        running_max(t2, maxlen=maxlen),
+        running_mean(t3, maxlen=maxlen),
+    )
     # fmt: on
 
 

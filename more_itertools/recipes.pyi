@@ -228,6 +228,7 @@ class Stats:
     median: float
     maximum: float
     mean: float
+    data_range: float = ...
 
 def running_statistics(
     iterable: Iterable[_NumberT], *, maxlen: int | None = ...
