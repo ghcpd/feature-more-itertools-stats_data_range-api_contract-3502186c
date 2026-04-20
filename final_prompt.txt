@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_gpt-5.4_5aarvwco/repo  (read & edit files here)
+- Docker container: bugbash-4f416970  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Running statistics output broke after upgrading to latest version
+
+Hi, I just upgraded more-itertools to the latest version and something is very wrong with the running statistics feature. I have a data pipeline that computes rolling statistics over sensor readings and then compares them against known reference values for validation.
+
+After the upgrade, my validation code started failing in two different ways:
+
+1. When I try to construct reference statistics objects to compare against, I get a TypeError saying I'm missing a required argument. The same code that worked on the previous version now complains that I'm not providing enough fields. I haven't changed my code at all — it was working fine last week.
+
+2. I also have some input validation where I pass bad data (like None) to catch errors early before processing starts. That used to raise an error immediately, but now it just silently returns something without complaining. Then the error shows up way later in the pipeline when I actually try to iterate over the results, which makes debugging really confusing.
+
+I'm running Python 3.10 on Ubuntu 22.04. I'm wondering if maybe there was some change in the data structure that holds the statistics? It feels like maybe a new field was added or something changed about how the stats object is initialized? My code constructs these stat objects manually for comparison and it seems like the constructor signature changed.
+
+The silent failure on bad input is really concerning for production use — we rely on getting errors early so our monitoring can catch them. Having errors deferred to later in execution makes our error handling unreliable.
+
+Is this an intentional breaking change? I didn't see anything in the changelog about it. Would appreciate any guidance on what changed and how to update my code.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-4f416970 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_gpt-5.4_5aarvwco/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-4f416970 bash -c "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats::test_early_error_detection tests/test_more.py::TestRunningStats::test_single_example tests/test_more.py::TestRunningStats::test_stat_properties -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_gpt-5.4_5aarvwco/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_gpt-5.4_5aarvwco/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-4f416970 bash -c "cd /repo && python3 -m pytest tests/test_more.py::TestRunningStats::test_early_error_detection tests/test_more.py::TestRunningStats::test_single_example tests/test_more.py::TestRunningStats::test_stat_properties -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-stats_data_range-api_contract-3502186c_gpt-5.4_5aarvwco/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
